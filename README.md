@@ -16,7 +16,7 @@ Premium digital subscription shop for Bangladesh: Netflix, YouTube Premium, Spot
 **Elite Access · Premium Experience**
 
 ## What's inside
-- **Storefront** (`index.html`, `assets/`): Bangla-first, dark red / gold brand, top banner slider, today's offer, popular row, 45 services in 9 categories, search, order sheet (plan → name → WhatsApp → email/ID → bKash / Nagad / Rocket + TrxID or pay on WhatsApp), order tracking, reviews, FAQ, phone tab bar, installable as an app.
+- **Storefront** (`index.html`, `assets/`): Bangla-first, red and white brand, top banner slider, today's offer, popular row, 45 services in 9 categories, search, order sheet (plan → name → WhatsApp → email/ID → bKash / Nagad / Rocket + TrxID or pay on WhatsApp), order tracking, reviews, FAQ, phone tab bar, installable as an app.
 - **Admin panel** (`/admin`): Bangla (EN button), password-only login with eye button, products & plans, categories, collections, orders (status, invoice, CSV), customers, reviews, hero banners, homepage CMS (today's offer), reports, admins & roles, settings (store, payment numbers, SMS, Meta Pixel + CAPI, SEO, Gemini AI writer).
 - **Server** (PHP 8, no database): `shop-api.php` (orders, tracking, reviews, visits, order email), `admin/api.php`, data in `data/*.json`; private data in `data/private/` (never on GitHub).
 
