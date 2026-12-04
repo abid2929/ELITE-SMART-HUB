@@ -1,4 +1,15 @@
-# Elite Smart Hub
+<h1 align="center">👑 Elite Smart Hub</h1>
+<p align="center"><b>Elite Access · Premium Experience</b><br>Premium digital subscription shop for Bangladesh, with a full admin panel in Bangla.</p>
+
+<p align="center">
+  <a href="https://abid2929.github.io/ELITE-SMART-HUB/"><b>🛍️ Open the shop</b></a> &nbsp;·&nbsp;
+  <a href="https://abid2929.github.io/ELITE-SMART-HUB/admin/"><b>🔧 Admin demo</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/abid2929"><b>👤 More of my work</b></a>
+</p>
+
+<p align="center"><img src=".github/cover.jpg" alt="Elite Smart Hub on PC and phone" width="820"></p>
+
+---
 
 Premium digital subscription shop for Bangladesh: Netflix, YouTube Premium, Spotify, ChatGPT Plus, Gemini, Canva Pro, CapCut Pro, Meta Verified, VPN, game top-up and more.
 
