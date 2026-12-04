@@ -6,6 +6,8 @@ const tk = n => "৳" + Math.round(Number(n) || 0).toLocaleString("en-IN");
 const dt = t => new Date(t * 1000).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const day = t => new Date(t * 1000).toISOString().slice(0, 10);
 const I = {
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   dash: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>', layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2zM12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
   stock: '<path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/>', cart: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
@@ -244,17 +246,36 @@ function donut(parts) {
 }
 
 /* ---------- orders ---------- */
+const PAYC = { bkash: ["#e2136e", "bKash"], nagad: ["#f6921e", "Nagad"], rocket: ["#8c3494", "Rocket"], wa: ["#16a34a", "WhatsApp"], cod: ["#b45309", "COD"] };
+const waBD = p => { const d = String(p || "").replace(/\D/g, ""); return d.startsWith("88") ? d : "88" + d };
 function orderTable(list, opts = {}) {
   if (!list.length) return '<div class="empty">No orders here yet.</div>';
-  return `<div class="tw"><table class="tbl"><thead><tr>${opts.sel ? "<th></th>" : ""}<th>Order no</th><th>Customer</th><th>Email / ID</th><th>Amount & payment</th><th>Status</th><th>Order date</th><th>Action</th></tr></thead><tbody>${list.map(o => `<tr>
-   ${opts.sel ? `<td><input type="checkbox" class="osel" value="${esc(o.no)}" style="width:16px;height:16px"></td>` : ""}
-   <td><a class="on-no" href="#orders/${esc(o.no)}" style="text-decoration:none">${esc(o.no)}</a>${o.src && o.src !== "website" ? `<br><span class="tag">${esc(o.src)}</span>` : ""}</td>
-   <td><b>${esc(o.name)}</b><br><span class="mu sm">${ic("phone", "width:12px;height:12px")} ${esc(o.phone)}</span></td>
-   <td style="max-width:260px">${esc(o.address)}</td>
-   <td><b>${tk(o.total)}</b><br><span class="sm" style="color:var(--gr)">${payName(o.pay)}${o.paid ? " · Paid" : ""}</span></td>
-   <td>${statusPill(o.status)}${o.courier ? `<br><span class="tag v">${esc(o.courier.code || "Courier")}</span>` : ""}</td>
-   <td class="mu sm">${dt(o.t)}</td>
-   <td><div class="acts"><button title="View" onclick="viewOrder('${esc(o.no)}')">${ic("eye")}</button><button title="Print invoice" onclick="invoice('${esc(o.no)}')">${ic("print")}</button></div></td></tr>`).join("")}</tbody></table></div>`;
+  const all = DB.orders || [];
+  const cnt = {}; all.forEach(o => { const k = String(o.phone || "").replace(/\D/g, "").slice(-10); cnt[k] = (cnt[k] || 0) + 1 });
+  return `<div class="olist">${list.map(o => {
+    const it = (o.items || [])[0] || {}, more = (o.items || []).length - 1;
+    const pc = PAYC[o.pay] || ["#64748b", payName(o.pay)];
+    const n = cnt[String(o.phone || "").replace(/\D/g, "").slice(-10)] || 1;
+    const d = new Date(o.t * 1000);
+    const day = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }), time = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+    const no = esc(o.no);
+    return `<div class="orow st-b-${esc(o.status)}">
+     <div class="oc-no"><a href="#orders/${no}" class="on-no">${no}</a>${o.src && o.src !== "website" ? `<span class="tag">${esc(o.src)}</span>` : ""}</div>
+     <div class="oc-img">${it.i ? `<img src="${esc(imgSrc(it.i))}" alt="" loading="lazy" width="56" height="56">` : `<span class="oc-noimg">${ic("bag")}</span>`}${more > 0 ? `<i>+${more}</i>` : ""}</div>
+     <div class="oc-cus"><b>${esc(o.name)}</b>${o.address ? `<span class="oc-addr" title="${esc(o.address)}">${esc(o.address)}</span>` : ""}<span class="oc-prod" title="${esc(it.n || "")}">${esc(it.n || "")}</span></div>
+     <div class="oc-ph"><b>${esc(o.phone)}</b><span class="oc-links"><a class="oc-chat" target="_blank" rel="noopener" href="https://wa.me/${waBD(o.phone)}">${ic("chat", "width:14px;height:14px")}Chat</a><a class="oc-call" href="tel:${esc(o.phone)}">${ic("phone", "width:13px;height:13px")}Call</a></span><span class="oc-n${n > 1 ? " rep" : ""}">${n > 1 ? n + " orders" : "New customer"}</span></div>
+     <div class="oc-amt"><b>${tk(o.total)}</b><span class="oc-pay" style="--pc:${pc[0]}">${esc(pc[1])}</span><select class="oc-sel" onchange="quickOrder('${no}',{paid:this.value==='1'},this)"><option value="0" ${o.paid ? "" : "selected"}>Unpaid</option><option value="1" ${o.paid ? "selected" : ""}>Paid ✓</option></select></div>
+     <div class="oc-dt"><span>${ic("cal", "width:14px;height:14px")}${day}</span><span class="mu">${ic("clock", "width:13px;height:13px")}${time}</span></div>
+     <div class="oc-st">${statusPill(o.status)}<select class="oc-sel" onchange="quickOrder('${no}',{status:this.value},this)">${Object.keys(STATUS).map(s => `<option value="${s}" ${s === o.status ? "selected" : ""}>${STATUS[s]}</option>`).join("")}</select></div>
+     <div class="oc-act"><button title="View order" onclick="viewOrder('${no}')">${ic("eye")}</button><a class="g" title="Send access on WhatsApp" target="_blank" rel="noopener" href="https://wa.me/${waBD(o.phone)}?text=${encodeURIComponent("Hello " + (o.name || "") + ", your order " + o.no + " (" + (it.n || "") + ") is ready. Here are your access details:\n")}">${ic("chat")}</a><button title="Print invoice" onclick="invoice('${no}')">${ic("print")}</button></div>
+    </div>` }).join("")}</div>`;
+}
+async function quickOrder(no, ch, el) {
+  if (el) el.disabled = true;
+  const j = await api("order_update", { no, ...ch });
+  if (el) el.disabled = false;
+  if (j.error) { toast(j.error); return }
+  toast("Order updated ✓"); await load("orders", true); bell(); route();
 }
 async function Orders(V, no) {
   title("Orders"); const O = await load("orders", true); let f = sessionStorage.getItem("of") || "all", q = "";
